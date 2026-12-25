@@ -19,4 +19,4 @@ Museum kiosks, sepia filters, mandala wallpaper, glowing neon on black.
 The cloth is the interface. The light is worked out, not faked. Say what is invented.
 
 ## Accessibility
-Works by touch, mouse and keyboard. Each puppet has a named button. The flame and the limbs hold still under reduced motion.
+Works by touch, mouse and keyboard. Each puppet has a named button. Under reduced motion the flame and the limbs hold still, and the demo does not play.
