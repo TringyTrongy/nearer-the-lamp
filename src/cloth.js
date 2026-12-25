@@ -12,16 +12,16 @@ float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453
 void main(){
   vec2 s = (gl_FragCoord.xy / res - .5) * view; vec3 T[${LOOKS}]; for (int i = 0; i < ${LOOKS}; i++) T[i] = vec3(1.);
   for (int j = 0; j < 3; j++) {
-    float t = at[j], h = size[j] * .5; vec2 p = mix(lamp, s, t) - pos[j]; float tx = abs(turn[j]) < .07 ? .07 : turn[j]; vec2 room = vec2(h * abs(tx) + .03, h + .05); if (abs(p.x) > room.x || abs(p.y) > room.y) continue;
-    float gap = max((1. - t) * .0085, view.y / res.y * t), lod = max(0., log2(gap * tex / size[j]));
+    float t = at[j], h = size[j] * .5; vec2 p = mix(lamp, s, t) - pos[j]; float tx = turn[j] < 0. ? min(turn[j], -.07) : max(turn[j], .07); vec2 room = vec2(h * abs(tx) + .03, h + .05); if (abs(p.x) > room.x || abs(p.y) > room.y) continue;
+    float gap = max((1. - t) * .0085, view.y / res.y * t), lod = max(0., log2(gap * tex / size[j] / mix(1., abs(tx), .6)));
     for (int i = 0; i < ${LOOKS}; i++) { vec2 q = (mix(flame[i], s, t) - pos[j]) / h; q.x /= tx; if (max(abs(q.x), abs(q.y)) < 1.) T[i] *= skin(j, q * vec2(.5, -.5) + .5, lod); }
   }
   vec3 pass = vec3(0.); for (int i = 0; i < ${LOOKS}; i++) pass += T[i]; pass /= float(${LOOKS});
   vec2 d = s - lamp; float r2 = dot(d, d), E = 1. / ((1. + r2) * (1. + r2)); vec2 mm = s * 1000.;
-  float weave = .975 + .025 * sin(mm.x * 1.9) * sin(mm.y * 1.9) + (hash(floor(mm * .8)) - .5) * .05, fold = 1. + .035 * sin(s.x * 5.3 + .6 * sin(s.y * 1.7)) + .02 * sin(s.x * 13. + s.y * 1.1);
+  float px = view.y / res.y, fine = smoothstep(1.7, .9, px * 1000.); float weave = 1. + fine * (.025 * sin(mm.x * 1.9) * sin(mm.y * 1.9) - .025) + (hash(floor(mm * .8)) - .5) * .05, fold = 1. + .035 * sin(s.x * 5.3 + .6 * sin(s.y * 1.7)) + .02 * sin(s.x * 13. + s.y * 1.1);
   float seam = 1. - .22 * smoothstep(.0035, .001, abs(abs(s.x) - .46)); 
   vec3 c = vec3(1., .47, .12) * E * 1.6 * weave * fold * seam + vec3(1., .72, .34) * (.95 * exp(-r2 / .012) + .35 * exp(-r2 / .09)); c *= pass * bright;
-  c += vec3(.016, .006, .003); float low = s.y + view.y * .5; float tri = abs(fract(s.x / .055) - .5) * 2.; if (low < .03 + .034 * tri) c *= vec3(.05, .02, .02); else if (low < .046 + .034 * tri) c *= vec3(.75, .1, .04);
+  c += vec3(.016, .006, .003); float low = s.y + view.y * .5; float tri = abs(fract(s.x / .055) - .5) * 2.; float e = px * 1.3; vec3 hem = mix(vec3(.05, .02, .02), vec3(.75, .1, .04), smoothstep(-e, e, low - .03 - .034 * tri)); c *= mix(hem, vec3(1.), smoothstep(-e, e, low - .046 - .034 * tri));
   c = 1. - exp(-c * 1.55); o = vec4(pow(c, vec3(1. / 1.5)), 1.);
 }`;
 export class Cloth {
